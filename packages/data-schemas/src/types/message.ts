@@ -1,5 +1,5 @@
-import type { TFeedbackRating, TFeedbackTag } from 'librechat-data-provider';
 import type { Document } from 'mongoose';
+import type { TFeedbackRating, TFeedbackTag, TRailEvalResult } from 'librechat-data-provider';
 
 // @ts-ignore
 export interface IMessage extends Document {
@@ -27,6 +27,7 @@ export interface IMessage extends Document {
     tag: TFeedbackTag | undefined;
     text?: string;
   };
+  railScores?: TRailEvalResult;
   _meiliIndex?: boolean;
   files?: unknown[];
   plugin?: {

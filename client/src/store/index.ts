@@ -1,4 +1,5 @@
 import * as artifacts from './artifacts';
+import * as evaluation from './evaluation';
 import submission from './submission';
 import isTemporary from './temporary';
 import endpoints from './endpoints';
@@ -17,9 +18,11 @@ export * from './mcp';
 export * from './favorites';
 export * from './subagents';
 export * from './usage';
+export * from './evaluation';
 
 export default {
   ...artifacts,
+  ...evaluation,
   ...families,
   ...endpoints,
   ...user,

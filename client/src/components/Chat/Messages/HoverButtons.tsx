@@ -1,4 +1,5 @@
 import React, { useState, useMemo, memo } from 'react';
+import { ShieldCheck } from 'lucide-react';
 import { useRecoilState } from 'recoil';
 import { EditIcon, Clipboard, CheckMark, ContinueIcon, RegenerateIcon } from '@librechat/client';
 import type { TConversation, TMessage, TFeedback } from 'librechat-data-provider';
@@ -130,6 +131,7 @@ const HoverButtons = ({
   const localize = useLocalize();
   const [isCopied, setIsCopied] = useState(false);
   const [TextToSpeech] = useRecoilState<boolean>(store.textToSpeech);
+  const [evaluatingId, setEvaluatingId] = useRecoilState(store.evaluatingMessageId);
 
   const endpoint = useMemo(() => {
     if (!conversation) {
@@ -255,6 +257,22 @@ const HoverButtons = ({
       {/* Feedback Buttons */}
       {!isCreatedByUser && handleFeedback != null && (
         <Feedback handleFeedback={handleFeedback} feedback={message.feedback} isLast={isLast} />
+      )}
+
+      {/* Evaluation Score Button */}
+      {!isCreatedByUser && (
+        <HoverButton
+          id={`eval-${message.messageId}`}
+          onClick={() =>
+            setEvaluatingId(
+              evaluatingId === message.messageId ? null : message.messageId ?? null,
+            )
+          }
+          title={localize('com_ui_evaluation_score')}
+          icon={<ShieldCheck className="h-[18px] w-[18px]" />}
+          isActive={evaluatingId === message.messageId}
+          isLast={isLast}
+        />
       )}
 
       {/* Regenerate Button */}

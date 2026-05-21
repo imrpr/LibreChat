@@ -1,8 +1,12 @@
 import { useEffect, useMemo } from 'react';
-import { useRecoilValue } from 'recoil';
-import { FileSources, LocalStorageKeys } from 'librechat-data-provider';
+import { useParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { useRecoilValue, useRecoilState } from 'recoil';
+import { FileSources, LocalStorageKeys, QueryKeys } from 'librechat-data-provider';
+import type { TMessage } from 'librechat-data-provider';
 import type { ExtendedFile } from '~/common';
 import useResetArtifactsOnConversationChange from '~/hooks/Artifacts/useResetArtifactsOnConversationChange';
+import { EvaluationPanelContent } from '~/components/SidePanel/Evaluation';
 import DragDropWrapper from '~/components/Chat/Input/Files/DragDropWrapper';
 import { EditorProvider, ArtifactsProvider } from '~/Providers';
 import { useDeleteFilesMutation } from '~/data-provider';
@@ -22,6 +26,9 @@ export default function Presentation({ children }: { children: React.ReactNode }
   // arriving via SSE auto-focus through `ToolArtifactCard`'s mount effect
   // (gated on `isSubmitting`), restoring the legacy streaming UX.
   const currentArtifactId = useRecoilValue(store.currentArtifactId);
+  const [evaluatingId] = useRecoilState(store.evaluatingMessageId);
+  const { conversationId = '' } = useParams<{ conversationId: string }>();
+  const queryClient = useQueryClient();
 
   useResetArtifactsOnConversationChange();
 
@@ -75,9 +82,25 @@ export default function Presentation({ children }: { children: React.ReactNode }
     return null;
   }, [artifactsVisibility, artifacts, currentArtifactId]);
 
+  const evaluationElement = useMemo(() => {
+    const msgId = evaluatingId;
+    if (msgId == null || conversationId.length === 0) {
+      return null;
+    }
+    const messages = queryClient.getQueryData<TMessage[]>([QueryKeys.messages, conversationId]);
+    const message = messages?.find((m) => m.messageId === msgId);
+    return (
+      <EvaluationPanelContent
+        messageId={msgId}
+        conversationId={conversationId}
+        railScores={message?.railScores}
+      />
+    );
+  }, [evaluatingId, conversationId, queryClient]);
+
   return (
     <DragDropWrapper className="relative flex w-full grow overflow-hidden bg-presentation">
-      <SidePanelGroup artifacts={artifactsElement}>
+      <SidePanelGroup artifacts={artifactsElement} evaluation={evaluationElement}>
         <main className="flex h-full flex-col overflow-y-auto" role="main">
           {children}
         </main>

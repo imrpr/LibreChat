@@ -1273,6 +1273,13 @@ export function updateFeedback(
   return request.put(endpoints.feedback(conversationId, messageId), payload);
 }
 
+export function scoreMessage(
+  conversationId: string,
+  messageId: string,
+): Promise<t.TScoreMessageResponse> {
+  return request.post(endpoints.messageScore(conversationId, messageId));
+}
+
 // 2FA
 export function enableTwoFactor(payload?: t.TEnable2FARequest): Promise<t.TEnable2FAResponse> {
   return request.post(endpoints.enableTwoFactor(), payload);

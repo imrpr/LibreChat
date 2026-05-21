@@ -40,6 +40,7 @@ import {
 } from '~/data-provider';
 import useFocusRegeneratedResponse from '~/hooks/Chat/useFocusRegeneratedResponse';
 import { shouldResetSubagentAtomsOnConversationChange } from './cleanup';
+import { dataService } from 'librechat-data-provider';
 import useAttachmentHandler from '~/hooks/SSE/useAttachmentHandler';
 import useContentHandler from '~/hooks/SSE/useContentHandler';
 import useStepHandler from '~/hooks/SSE/useStepHandler';
@@ -788,6 +789,25 @@ export default function useEventHandlers({
 
         if (finalMessages.length > 0) {
           setFinalMessages(conversation.conversationId, finalMessages);
+
+          const convoId = conversation.conversationId;
+          const lastAIMsg = finalMessages.findLast((m) => !m.isCreatedByUser);
+          if (lastAIMsg?.messageId != null && convoId != null) {
+            const msgId = lastAIMsg.messageId;
+            dataService.scoreMessage(convoId, msgId).then((res) => {
+              if (res.railScores == null) {
+                return;
+              }
+              queryClient.setQueryData<TMessage[]>([QueryKeys.messages, convoId], (prev) => {
+                if (!prev) {
+                  return prev;
+                }
+                return prev.map((m) =>
+                  m.messageId === msgId ? { ...m, railScores: res.railScores } : m,
+                );
+              });
+            }).catch(() => undefined);
+          }
         } else if (
           isAssistantsEndpoint(submissionConvo.endpoint) &&
           (!submissionConvo.conversationId ||

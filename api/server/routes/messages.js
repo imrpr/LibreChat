@@ -8,6 +8,7 @@ const {
   sendFeedbackScore,
   traceIdForMessage,
   mergeQuotedTextForCount,
+  scoreMessageText,
 } = require('@librechat/api');
 const { findAllArtifacts, replaceArtifactContent } = require('~/server/services/Artifacts/update');
 const {
@@ -473,6 +474,30 @@ router.put(
     }
   },
 );
+
+router.post('/:conversationId/:messageId/score', validateMessageReq, async (req, res) => {
+  try {
+    const { conversationId, messageId } = req.params;
+    const userId = req.user.id;
+
+    const message = await db.getMessage({ user: userId, messageId, conversationId });
+    if (!message) {
+      return res.status(404).json({ error: 'Message not found' });
+    }
+
+    const text = typeof message.text === 'string' ? message.text : '';
+    const railScores = await scoreMessageText(text);
+
+    if (railScores != null) {
+      await db.updateMessage(userId, { messageId, railScores }, { context: 'rail-score' });
+    }
+
+    res.json({ messageId, conversationId, railScores });
+  } catch (error) {
+    logger.error('Error scoring message:', error);
+    res.status(500).json({ error: 'Failed to score message' });
+  }
+});
 
 router.delete('/:conversationId/:messageId', validateMessageReq, async (req, res) => {
   try {

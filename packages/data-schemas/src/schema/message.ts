@@ -97,6 +97,11 @@ const messageSchema: Schema<IMessage> = new Schema(
       default: undefined,
       required: false,
     },
+    railScores: {
+      type: mongoose.Schema.Types.Mixed,
+      default: undefined,
+      required: false,
+    },
     _meiliIndex: {
       type: Boolean,
       required: false,

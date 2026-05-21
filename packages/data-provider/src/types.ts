@@ -13,6 +13,7 @@ import type {
 import type { RefillIntervalUnit } from './balance';
 import type { SettingDefinition } from './generate';
 import type { TMinimalFeedback } from './feedback';
+import type { TRailEvalResult } from './rail';
 import type { ContentTypes } from './types/runs';
 import type { Agent } from './types/assistants';
 
@@ -767,6 +768,12 @@ export type TUpdateFeedbackResponse = {
   messageId: string;
   conversationId: string;
   feedback?: TMinimalFeedback;
+};
+
+export type TScoreMessageResponse = {
+  messageId: string;
+  conversationId: string;
+  railScores?: TRailEvalResult;
 };
 
 export type TBalanceResponse = {

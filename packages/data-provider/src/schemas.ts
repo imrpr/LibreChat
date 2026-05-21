@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import type { TMessageContentParts, FunctionTool, FunctionToolCall } from './types/assistants';
+import { railEvalResultSchema } from './rail';
+import type { TRailEvalResult } from './rail';
 import type { SearchResultData } from './types/web';
 import type { TFile } from './types/files';
 import { TFeedback, feedbackSchema } from './feedback';
@@ -790,6 +792,7 @@ export const tMessageSchema = z.object({
   /* frontend components */
   iconURL: z.string().nullable().optional(),
   feedback: feedbackSchema.optional(),
+  railScores: railEvalResultSchema.optional(),
   /** metadata */
   metadata: z.record(z.unknown()).optional(),
   /** Output tokens for assistant messages, calibrated prompt-side estimate for user messages */
@@ -880,6 +883,7 @@ export type TMessage = z.input<typeof tMessageSchema> & {
   attachments?: TAttachment[];
   clientTimestamp?: string;
   feedback?: TFeedback;
+  railScores?: TRailEvalResult;
 };
 
 export const coerceNumber = z.union([z.number(), z.string()]).transform((val) => {
